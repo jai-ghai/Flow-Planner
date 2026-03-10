@@ -1,0 +1,90 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>Action Flow AI Prototype</title>
+    <link rel="stylesheet" href="./styles.css" />
+  </head>
+  <body>
+    <div class="bg-shape bg-shape-a"></div>
+    <div class="bg-shape bg-shape-b"></div>
+    <main class="app-shell">
+      <aside class="sidebar">
+        <h1>Action Flow AI</h1>
+        <nav>
+          <a class="nav-item active" href="#">Action Chat</a>
+          <a class="nav-item" href="#">MCP Marketplace</a>
+          <a class="nav-item" href="#">Models</a>
+          <a class="nav-item" href="#">Runs</a>
+          <a class="nav-item" href="#">Scheduler</a>
+          <a class="nav-item" href="#">Settings</a>
+        </nav>
+        <div class="workspace">
+          <p class="label">Workspace</p>
+          <p class="value">Product Studio</p>
+        </div>
+      </aside>
+
+      <section class="content">
+        <header class="topbar">
+          <h2>Design UI for gym website</h2>
+          <span class="status-pill waiting">Plan Ready</span>
+        </header>
+
+        <div class="layout-grid">
+          <section class="card composer">
+            <p class="eyebrow">Action Prompt</p>
+            <textarea id="prompt" rows="4">Design UI for gym website with modern hero, pricing cards, and schedule section.</textarea>
+            <div class="actions">
+              <button class="btn ghost">Generate Plan</button>
+              <button id="runBtn" class="btn primary">Approve & Execute</button>
+            </div>
+          </section>
+
+          <section class="card plan">
+            <p class="eyebrow">Generated Plan</p>
+            <ol>
+              <li>Research fitness landing page design patterns.</li>
+              <li>Create low-fidelity wireframe for desktop and mobile.</li>
+              <li>Generate visual direction and component styles.</li>
+              <li>Produce Figma-ready layout with export checklist.</li>
+            </ol>
+          </section>
+
+          <section class="card recommendations">
+            <p class="eyebrow">Recommendations</p>
+            <div class="meta-row">
+              <span>Model</span>
+              <strong>Gemini 2.5 Pro</strong>
+            </div>
+            <div class="meta-row">
+              <span>Risk</span>
+              <strong>Low</strong>
+            </div>
+            <div class="meta-row">
+              <span>Required MCP</span>
+              <div class="chips">
+                <span class="chip connected">Web Search</span>
+                <span class="chip missing">Figma</span>
+              </div>
+            </div>
+            <button class="btn secondary">Connect Missing Tools</button>
+          </section>
+
+          <section class="card timeline">
+            <p class="eyebrow">Execution Timeline</p>
+            <ul id="steps">
+              <li><span class="dot queued"></span><span>Step 1 queued</span></li>
+              <li><span class="dot queued"></span><span>Step 2 queued</span></li>
+              <li><span class="dot queued"></span><span>Step 3 queued</span></li>
+              <li><span class="dot queued"></span><span>Step 4 queued</span></li>
+            </ul>
+            <pre id="logs">[system] Waiting for execution start...</pre>
+          </section>
+        </div>
+      </section>
+    </main>
+    <script src="./app.js"></script>
+  </body>
+</html>

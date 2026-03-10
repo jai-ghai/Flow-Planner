@@ -1,0 +1,82 @@
+@import url("https://fonts.googleapis.com/css2?family=JetBrains+Mono:wght@500&family=Plus+Jakarta+Sans:wght@400;600;700&family=Space+Grotesk:wght@600;700&display=swap");
+
+@tailwind base;
+@tailwind components;
+@tailwind utilities;
+
+:root {
+  --bg: #f7f3ea;
+  --surface: #fffdf8;
+  --ink: #0f172a;
+  --muted: #5b6474;
+  --line: #e6decf;
+  --accent: #f97316;
+  --accent-dark: #c2410c;
+  --teal: #0f766e;
+  --success: #15803d;
+  --warning: #b45309;
+  --danger: #b91c1c;
+}
+
+* {
+  box-sizing: border-box;
+}
+
+body {
+  margin: 0;
+  font-family: "Plus Jakarta Sans", sans-serif;
+  color: var(--ink);
+  background: var(--bg);
+}
+
+.panel {
+  border: 1px solid var(--line);
+  background: var(--surface);
+  border-radius: 16px;
+  box-shadow: 0 14px 32px rgba(15, 23, 42, 0.06);
+}
+
+.muted {
+  color: var(--muted);
+}
+
+.status-pill {
+  border-radius: 999px;
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  font-size: 12px;
+  font-weight: 700;
+  padding: 4px 10px;
+}
+
+.status-pill.connected,
+.status-pill.completed,
+.status-pill.active,
+.status-pill.enabled {
+  background: #dcfce7;
+  color: var(--success);
+}
+
+.status-pill.running,
+.status-pill.waiting,
+.status-pill.draft,
+.status-pill.planning,
+.status-pill.executing,
+.status-pill.planned {
+  background: #ffedd5;
+  color: var(--warning);
+}
+
+.status-pill.failed,
+.status-pill.cancelled,
+.status-pill.disconnected,
+.status-pill.auth_failed {
+  background: #fee2e2;
+  color: var(--danger);
+}
+
+.status-pill.rate_limited {
+  background: #e0f2fe;
+  color: #0369a1;
+}
