@@ -16,7 +16,7 @@ Execution-first AI orchestration platform scaffold.
 
 - App Router dashboard for:
   - Action Chat
-  - MCP Marketplace
+  - Planners
   - Model Management
   - Runs Dashboard
   - Scheduler
@@ -44,16 +44,12 @@ npm run dev
   - `/api/health`
   - `/api/goals`
   - `/api/runs`
-  - `/api/mcp/connections`
   - `/api/models`
   - `/api/schedules`
-  - `/api/files`
-  - `/api/integrations/google-drive`
 - SQLAlchemy models:
   - goals
   - execution_runs
   - execution_steps
-  - mcp_connections
   - models
   - schedules
 - Planner service stub (Gemini integration point)
@@ -78,14 +74,6 @@ Required for real planning:
 GEMINI_API_KEY=your_key
 GEMINI_PLANNER_MODEL=gemini-2.5-pro
 GEMINI_EXECUTION_MODEL=gemini-2.5-pro
-```
-
-Optional Google Drive integration:
-
-```env
-GOOGLE_CLIENT_ID=...
-GOOGLE_CLIENT_SECRET=...
-GOOGLE_REDIRECT_URI=http://localhost:8000/api/integrations/google-drive/callback
 ```
 
 ## API Contracts

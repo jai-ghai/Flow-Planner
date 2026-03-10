@@ -1,99 +1,45 @@
-# Implementation Backlog (MVP)
+# Implementation Backlog (Planner-First MVP)
 
 ## Epic 1: Planning Experience
 
-1. Build Action Chat shell
-   - Acceptance:
-     - prompt input accepts multi-line text
-     - submit triggers planner API
-     - loading and error states are visible
-2. Planner schema validation
-   - Acceptance:
-     - rejects malformed responses
-     - maps errors into user-readable messages
+1. Prompt-first Action Chat
+   - centered entry state
+   - loading/error handling
+2. Gemini planner integration
+   - strict JSON parsing + validation
+   - fallback planner on API failure
 3. Plan editor
-   - Acceptance:
-     - add, delete, and reorder steps
-     - save edited plan before execution
+   - add/delete/update steps
+   - save plan updates to backend
 
-## Epic 2: MCP Connectivity
+## Epic 2: Model Management
 
-1. MCP connection model + CRUD
-   - Acceptance:
-     - add/edit/delete connection
-     - encrypted secret storage
-2. Connection health checks
-   - Acceptance:
-     - status badges update live
-     - failed auth shows actionable message
-3. Marketplace UI
-   - Acceptance:
-     - connected and available tabs
-     - custom MCP form with validation
+1. Add/test model API keys
+2. Set default model
+3. Show configured model list and status
 
-## Epic 3: Model Management
+## Epic 3: Execution Engine
 
-1. Provider key management
-   - Acceptance:
-     - add Gemini key
-     - mask and rotate key
-2. Model policy config
-   - Acceptance:
-     - set default
-     - set fallback order
-3. Connectivity test endpoint
-   - Acceptance:
-     - success/failure reflected in UI
+1. Create run and step rows from plan
+2. Execute each step with selected Gemini model
+3. Persist step logs and run status transitions
+4. Cancel and retry run APIs
 
-## Epic 4: Execution Engine
+## Epic 4: Runs Dashboard
 
-1. Run creation and lifecycle
-   - Acceptance:
-     - states: draft/ready/running/waiting/completed/failed/cancelled
-2. Step worker execution
-   - Acceptance:
-     - sequential execution with retries
-     - step logs persisted
-3. Cancel and retry APIs
-   - Acceptance:
-     - cancel prevents next step start
-     - retry from failed step works
+1. Real run list with status filters
+2. Run detail panel with step logs
+3. Cancel/retry controls
+4. Auto-refresh active runs
 
-## Epic 5: Runs Dashboard
+## Epic 5: Scheduler
 
-1. Runs list with filters
-   - Acceptance:
-     - filter by status
-     - search by goal text
-2. Run detail pane
-   - Acceptance:
-     - timeline, logs, and duration
-3. Failure diagnostics
-   - Acceptance:
-     - structured reason code
-     - raw log access
-
-## Epic 6: Scheduler
-
-1. Create/disable schedules
-   - Acceptance:
-     - cron + timezone required
-     - next run preview displayed
-2. Scheduler worker
-   - Acceptance:
-     - triggers run at expected time
-     - records missed runs
-3. Safety controls
-   - Acceptance:
-     - auto-disable after repeated failures
-     - alert event emitted
+1. Create schedule from goal + cron + timezone
+2. List schedules and next run time
+3. Enable/disable and delete schedule
 
 ## Cross-Cutting
 
-1. Observability
-   - structured logs, trace ids, error taxonomy
-2. Security
-   - encrypted secrets, RBAC-ready schema, audit trails
-3. QA
-   - contract tests for planner JSON
-   - integration tests for run lifecycle
+1. Postgres reliability and clear startup errors
+2. Strong schema typing between frontend and backend
+3. Build/compile verification in CI

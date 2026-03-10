@@ -1,740 +1,1617 @@
-openapi: 3.1.0
-info:
-  title: Action Flow AI API
-  version: 0.1.0
-servers:
-  - url: http://localhost:8000/api
-paths:
-  /health:
-    get:
-      tags: [health]
-      summary: Health check
-      responses:
-        "200":
-          description: OK
-          content:
-            application/json:
-              schema:
-                $ref: "#/components/schemas/HealthResponse"
-  /goals:
-    post:
-      tags: [goals]
-      summary: Create goal and generate plan
-      requestBody:
-        required: true
-        content:
-          application/json:
-            schema:
-              $ref: "#/components/schemas/GoalCreateRequest"
-      responses:
-        "201":
-          description: Created
-          content:
-            application/json:
-              schema:
-                $ref: "#/components/schemas/GoalResponse"
-  /goals/{goal_id}:
-    get:
-      tags: [goals]
-      summary: Get goal
-      parameters:
-        - in: path
-          name: goal_id
-          required: true
-          schema:
-            type: string
-      responses:
-        "200":
-          description: Goal
-          content:
-            application/json:
-              schema:
-                $ref: "#/components/schemas/GoalResponse"
-  /goals/{goal_id}/plan:
-    post:
-      tags: [goals]
-      summary: Regenerate plan
-      parameters:
-        - in: path
-          name: goal_id
-          required: true
-          schema:
-            type: string
-      responses:
-        "200":
-          description: Updated goal
-          content:
-            application/json:
-              schema:
-                $ref: "#/components/schemas/GoalResponse"
-  /runs:
-    get:
-      tags: [runs]
-      summary: List runs
-      parameters:
-        - in: query
-          name: status
-          schema:
-            type: string
-      responses:
-        "200":
-          description: Runs list
-          content:
-            application/json:
-              schema:
-                type: array
-                items:
-                  $ref: "#/components/schemas/ExecutionRunResponse"
-    post:
-      tags: [runs]
-      summary: Create run
-      requestBody:
-        required: true
-        content:
-          application/json:
-            schema:
-              $ref: "#/components/schemas/RunCreateRequest"
-      responses:
-        "201":
-          description: Created run
-          content:
-            application/json:
-              schema:
-                $ref: "#/components/schemas/ExecutionRunResponse"
-  /runs/{run_id}:
-    get:
-      tags: [runs]
-      summary: Get run
-      parameters:
-        - in: path
-          name: run_id
-          required: true
-          schema:
-            type: string
-      responses:
-        "200":
-          description: Run
-          content:
-            application/json:
-              schema:
-                $ref: "#/components/schemas/ExecutionRunResponse"
-  /runs/{run_id}/cancel:
-    post:
-      tags: [runs]
-      summary: Cancel run
-      parameters:
-        - in: path
-          name: run_id
-          required: true
-          schema:
-            type: string
-      responses:
-        "200":
-          description: Cancelled run
-          content:
-            application/json:
-              schema:
-                $ref: "#/components/schemas/ExecutionRunResponse"
-  /runs/{run_id}/retry:
-    post:
-      tags: [runs]
-      summary: Retry run
-      parameters:
-        - in: path
-          name: run_id
-          required: true
-          schema:
-            type: string
-      requestBody:
-        required: true
-        content:
-          application/json:
-            schema:
-              $ref: "#/components/schemas/RetryRunRequest"
-      responses:
-        "200":
-          description: Retried run
-          content:
-            application/json:
-              schema:
-                $ref: "#/components/schemas/ExecutionRunResponse"
-  /mcp/connections:
-    get:
-      tags: [mcp]
-      summary: List MCP connections
-      responses:
-        "200":
-          description: Connections
-          content:
-            application/json:
-              schema:
-                type: array
-                items:
-                  $ref: "#/components/schemas/MCPConnectionResponse"
-    post:
-      tags: [mcp]
-      summary: Create MCP connection
-      requestBody:
-        required: true
-        content:
-          application/json:
-            schema:
-              $ref: "#/components/schemas/MCPConnectionCreateRequest"
-      responses:
-        "201":
-          description: Created
-          content:
-            application/json:
-              schema:
-                $ref: "#/components/schemas/MCPConnectionResponse"
-  /mcp/connections/{connection_id}:
-    patch:
-      tags: [mcp]
-      summary: Update MCP connection
-      parameters:
-        - in: path
-          name: connection_id
-          required: true
-          schema:
-            type: string
-      requestBody:
-        required: true
-        content:
-          application/json:
-            schema:
-              $ref: "#/components/schemas/MCPConnectionUpdateRequest"
-      responses:
-        "200":
-          description: Updated
-          content:
-            application/json:
-              schema:
-                $ref: "#/components/schemas/MCPConnectionResponse"
-    delete:
-      tags: [mcp]
-      summary: Delete MCP connection
-      parameters:
-        - in: path
-          name: connection_id
-          required: true
-          schema:
-            type: string
-      responses:
-        "204":
-          description: Deleted
-  /models:
-    get:
-      tags: [models]
-      summary: List models
-      responses:
-        "200":
-          description: Models
-          content:
-            application/json:
-              schema:
-                type: array
-                items:
-                  $ref: "#/components/schemas/ModelResponse"
-    post:
-      tags: [models]
-      summary: Create model
-      requestBody:
-        required: true
-        content:
-          application/json:
-            schema:
-              $ref: "#/components/schemas/ModelCreateRequest"
-      responses:
-        "201":
-          description: Created
-          content:
-            application/json:
-              schema:
-                $ref: "#/components/schemas/ModelResponse"
-  /models/test:
-    post:
-      tags: [models]
-      summary: Test model provider credentials
-      requestBody:
-        required: true
-        content:
-          application/json:
-            schema:
-              $ref: "#/components/schemas/ModelTestRequest"
-      responses:
-        "200":
-          description: Test result
-          content:
-            application/json:
-              schema:
-                $ref: "#/components/schemas/ModelTestResponse"
-  /models/{model_id}:
-    patch:
-      tags: [models]
-      summary: Update model
-      parameters:
-        - in: path
-          name: model_id
-          required: true
-          schema:
-            type: string
-      requestBody:
-        required: true
-        content:
-          application/json:
-            schema:
-              $ref: "#/components/schemas/ModelUpdateRequest"
-      responses:
-        "200":
-          description: Updated
-          content:
-            application/json:
-              schema:
-                $ref: "#/components/schemas/ModelResponse"
-    delete:
-      tags: [models]
-      summary: Delete model
-      parameters:
-        - in: path
-          name: model_id
-          required: true
-          schema:
-            type: string
-      responses:
-        "204":
-          description: Deleted
-  /schedules:
-    get:
-      tags: [schedules]
-      summary: List schedules
-      responses:
-        "200":
-          description: Schedules
-          content:
-            application/json:
-              schema:
-                type: array
-                items:
-                  $ref: "#/components/schemas/ScheduleResponse"
-    post:
-      tags: [schedules]
-      summary: Create schedule
-      requestBody:
-        required: true
-        content:
-          application/json:
-            schema:
-              $ref: "#/components/schemas/ScheduleCreateRequest"
-      responses:
-        "201":
-          description: Created
-          content:
-            application/json:
-              schema:
-                $ref: "#/components/schemas/ScheduleResponse"
-  /schedules/{schedule_id}:
-    patch:
-      tags: [schedules]
-      summary: Update schedule
-      parameters:
-        - in: path
-          name: schedule_id
-          required: true
-          schema:
-            type: string
-      requestBody:
-        required: true
-        content:
-          application/json:
-            schema:
-              $ref: "#/components/schemas/ScheduleUpdateRequest"
-      responses:
-        "200":
-          description: Updated
-          content:
-            application/json:
-              schema:
-                $ref: "#/components/schemas/ScheduleResponse"
-    delete:
-      tags: [schedules]
-      summary: Delete schedule
-      parameters:
-        - in: path
-          name: schedule_id
-          required: true
-          schema:
-            type: string
-      responses:
-        "204":
-          description: Deleted
-  /files:
-    get:
-      tags: [files]
-      summary: List uploaded files
-      responses:
-        "200":
-          description: Files list
-          content:
-            application/json:
-              schema:
-                type: array
-                items:
-                  $ref: "#/components/schemas/FileAssetResponse"
-  /files/upload:
-    post:
-      tags: [files]
-      summary: Upload local file
-      requestBody:
-        required: true
-        content:
-          multipart/form-data:
-            schema:
-              type: object
-              properties:
-                file:
-                  type: string
-                  format: binary
-              required: [file]
-      responses:
-        "201":
-          description: Uploaded
-          content:
-            application/json:
-              schema:
-                $ref: "#/components/schemas/FileAssetResponse"
-  /files/{file_id}/google-drive:
-    post:
-      tags: [files]
-      summary: Upload file to Google Drive
-      parameters:
-        - in: path
-          name: file_id
-          required: true
-          schema:
-            type: string
-      requestBody:
-        required: true
-        content:
-          application/json:
-            schema:
-              $ref: "#/components/schemas/FileUploadToDriveRequest"
-      responses:
-        "200":
-          description: Upload complete
-          content:
-            application/json:
-              schema:
-                $ref: "#/components/schemas/FileUploadToDriveResponse"
-  /integrations/google-drive/connect-url:
-    get:
-      tags: [integrations]
-      summary: Build Google OAuth URL
-      responses:
-        "200":
-          description: Connect URL
-          content:
-            application/json:
-              schema:
-                $ref: "#/components/schemas/ConnectURLResponse"
-  /integrations/google-drive/callback:
-    get:
-      tags: [integrations]
-      summary: OAuth callback
-      parameters:
-        - in: query
-          name: code
-          required: true
-          schema:
-            type: string
-        - in: query
-          name: state
-          required: true
-          schema:
-            type: string
-      responses:
-        "200":
-          description: Connected
-  /integrations/google-drive/status:
-    get:
-      tags: [integrations]
-      summary: Integration status
-      responses:
-        "200":
-          description: Status
-          content:
-            application/json:
-              schema:
-                $ref: "#/components/schemas/IntegrationStatusResponse"
-components:
-  schemas:
-    HealthResponse:
-      type: object
-      properties:
-        status: { type: string }
-        environment: { type: string }
-        timestamp: { type: string, format: date-time }
-      required: [status, environment, timestamp]
-    PlannerStep:
-      type: object
-      properties:
-        step_index: { type: integer, minimum: 0 }
-        description: { type: string }
-        tool_hint: { type: [string, "null"] }
-        expected_output: { type: [string, "null"] }
-      required: [step_index, description]
-    PlannerResult:
-      type: object
-      properties:
-        plan:
-          type: array
-          items:
-            $ref: "#/components/schemas/PlannerStep"
-        required_tools:
-          type: array
-          items: { type: string }
-        recommended_model: { type: string }
-        risk_level:
-          type: string
-          enum: [low, medium, high]
-      required: [plan, required_tools, recommended_model, risk_level]
-    GoalCreateRequest:
-      type: object
-      properties:
-        prompt: { type: string, minLength: 8, maxLength: 2000 }
-      required: [prompt]
-    GoalResponse:
-      type: object
-      properties:
-        id: { type: string }
-        prompt: { type: string }
-        status: { type: string }
-        planner:
-          $ref: "#/components/schemas/PlannerResult"
-        created_at: { type: string, format: date-time }
-        updated_at: { type: string, format: date-time }
-      required: [id, prompt, status, planner, created_at, updated_at]
-    RunCreateRequest:
-      type: object
-      properties:
-        goal_id: { type: string }
-        model_override: { type: [string, "null"] }
-      required: [goal_id]
-    RetryRunRequest:
-      type: object
-      properties:
-        from_step_index:
-          type: [integer, "null"]
-          minimum: 0
-    ExecutionStepResponse:
-      type: object
-      properties:
-        id: { type: string }
-        run_id: { type: string }
-        step_index: { type: integer }
-        description: { type: string }
-        tool_used: { type: [string, "null"] }
-        status: { type: string }
-        logs: { type: string }
-        created_at: { type: string, format: date-time }
-        updated_at: { type: string, format: date-time }
-      required:
-        - id
-        - run_id
-        - step_index
-        - description
-        - status
-        - logs
-        - created_at
-        - updated_at
-    ExecutionRunResponse:
-      type: object
-      properties:
-        id: { type: string }
-        goal_id: { type: string }
-        status: { type: string }
-        model_used: { type: string }
-        current_step_index: { type: integer }
-        started_at: { type: [string, "null"], format: date-time }
-        ended_at: { type: [string, "null"], format: date-time }
-        created_at: { type: string, format: date-time }
-        steps:
-          type: array
-          items:
-            $ref: "#/components/schemas/ExecutionStepResponse"
-      required:
-        - id
-        - goal_id
-        - status
-        - model_used
-        - current_step_index
-        - created_at
-        - steps
-    MCPConnectionCreateRequest:
-      type: object
-      properties:
-        name: { type: string }
-        base_url: { type: string }
-        auth_type:
-          type: string
-          enum: [oauth2, api_key, none]
-        auth_data:
-          type: object
-          additionalProperties: true
-        scopes:
-          type: array
-          items: { type: string }
-      required: [name, base_url]
-    MCPConnectionUpdateRequest:
-      type: object
-      properties:
-        base_url: { type: string }
-        auth_type:
-          type: string
-          enum: [oauth2, api_key, none]
-        auth_data:
-          type: object
-          additionalProperties: true
-        scopes:
-          type: array
-          items: { type: string }
-        status: { type: string }
-    MCPConnectionResponse:
-      type: object
-      properties:
-        id: { type: string }
-        name: { type: string }
-        base_url: { type: string }
-        auth_type: { type: string }
-        scopes:
-          type: array
-          items: { type: string }
-        status: { type: string }
-        created_at: { type: string, format: date-time }
-        updated_at: { type: string, format: date-time }
-      required: [id, name, base_url, auth_type, scopes, status, created_at, updated_at]
-    ModelCreateRequest:
-      type: object
-      properties:
-        provider:
-          type: string
-          enum: [gemini, openai, claude, groq]
-        model_name: { type: string }
-        api_key: { type: string }
-        is_default: { type: boolean }
-      required: [provider, model_name, api_key]
-    ModelUpdateRequest:
-      type: object
-      properties:
-        model_name: { type: string }
-        api_key: { type: string }
-        is_default: { type: boolean }
-        status:
-          type: string
-          enum: [active, inactive, invalid]
-    ModelResponse:
-      type: object
-      properties:
-        id: { type: string }
-        provider: { type: string }
-        model_name: { type: string }
-        is_default: { type: boolean }
-        status: { type: string }
-        created_at: { type: string, format: date-time }
-        updated_at: { type: string, format: date-time }
-      required: [id, provider, model_name, is_default, status, created_at, updated_at]
-    ModelTestRequest:
-      type: object
-      properties:
-        provider:
-          type: string
-          enum: [gemini, openai, claude, groq]
-        model_name: { type: string }
-        api_key: { type: string }
-      required: [provider, model_name, api_key]
-    ModelTestResponse:
-      type: object
-      properties:
-        provider: { type: string }
-        model_name: { type: string }
-        status:
-          type: string
-          enum: [ok, failed]
-        detail: { type: string }
-      required: [provider, model_name, status, detail]
-    ScheduleCreateRequest:
-      type: object
-      properties:
-        goal_id: { type: string }
-        cron_expression: { type: string }
-        timezone: { type: string }
-      required: [goal_id, cron_expression, timezone]
-    ScheduleUpdateRequest:
-      type: object
-      properties:
-        cron_expression: { type: string }
-        timezone: { type: string }
-        status:
-          type: string
-          enum: [enabled, disabled]
-    ScheduleResponse:
-      type: object
-      properties:
-        id: { type: string }
-        goal_id: { type: string }
-        cron_expression: { type: string }
-        timezone: { type: string }
-        status: { type: string }
-        last_run_at: { type: [string, "null"], format: date-time }
-        next_run_at: { type: [string, "null"], format: date-time }
-        created_at: { type: string, format: date-time }
-        updated_at: { type: string, format: date-time }
-      required:
-        - id
-        - goal_id
-        - cron_expression
-        - timezone
-        - status
-        - created_at
-        - updated_at
-    FileAssetResponse:
-      type: object
-      properties:
-        id: { type: string }
-        filename: { type: string }
-        content_type: { type: string }
-        size_bytes: { type: integer }
-        storage_path: { type: string }
-        provider: { type: string }
-        external_id: { type: [string, "null"] }
-        status: { type: string }
-        created_at: { type: string, format: date-time }
-        updated_at: { type: string, format: date-time }
-      required: [id, filename, content_type, size_bytes, storage_path, provider, status, created_at, updated_at]
-    FileUploadToDriveRequest:
-      type: object
-      properties:
-        folder_id: { type: [string, "null"] }
-    FileUploadToDriveResponse:
-      type: object
-      properties:
-        file_id: { type: string }
-        provider:
-          type: string
-          enum: [google_drive]
-        external_id: { type: string }
-        status: { type: string }
-      required: [file_id, provider, external_id, status]
-    ConnectURLResponse:
-      type: object
-      properties:
-        provider: { type: string }
-        authorization_url: { type: string }
-        state: { type: string }
-      required: [provider, authorization_url, state]
-    IntegrationStatusResponse:
-      type: object
-      properties:
-        provider: { type: string }
-        connected: { type: boolean }
-        expires_at: { type: [string, "null"], format: date-time }
-      required: [provider, connected]
+{
+  "openapi": "3.1.0",
+  "info": {
+    "title": "Action Flow AI API",
+    "version": "0.1.0"
+  },
+  "paths": {
+    "/api/health": {
+      "get": {
+        "tags": [
+          "health"
+        ],
+        "summary": "Health Check",
+        "operationId": "health_check_api_health_get",
+        "responses": {
+          "200": {
+            "description": "Successful Response",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HealthResponse"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/api/goals": {
+      "get": {
+        "tags": [
+          "goals"
+        ],
+        "summary": "List Goals",
+        "operationId": "list_goals_api_goals_get",
+        "responses": {
+          "200": {
+            "description": "Successful Response",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "items": {
+                    "$ref": "#/components/schemas/GoalResponse"
+                  },
+                  "type": "array",
+                  "title": "Response List Goals Api Goals Get"
+                }
+              }
+            }
+          }
+        }
+      },
+      "post": {
+        "tags": [
+          "goals"
+        ],
+        "summary": "Create Goal",
+        "operationId": "create_goal_api_goals_post",
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/GoalCreateRequest"
+              }
+            }
+          },
+          "required": true
+        },
+        "responses": {
+          "201": {
+            "description": "Successful Response",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/GoalResponse"
+                }
+              }
+            }
+          },
+          "422": {
+            "description": "Validation Error",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/api/goals/{goal_id}": {
+      "get": {
+        "tags": [
+          "goals"
+        ],
+        "summary": "Get Goal",
+        "operationId": "get_goal_api_goals__goal_id__get",
+        "parameters": [
+          {
+            "name": "goal_id",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "title": "Goal Id"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Successful Response",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/GoalResponse"
+                }
+              }
+            }
+          },
+          "422": {
+            "description": "Validation Error",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/api/goals/{goal_id}/plan": {
+      "post": {
+        "tags": [
+          "goals"
+        ],
+        "summary": "Regenerate Plan",
+        "operationId": "regenerate_plan_api_goals__goal_id__plan_post",
+        "parameters": [
+          {
+            "name": "goal_id",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "title": "Goal Id"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Successful Response",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/GoalResponse"
+                }
+              }
+            }
+          },
+          "422": {
+            "description": "Validation Error",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            }
+          }
+        }
+      },
+      "put": {
+        "tags": [
+          "goals"
+        ],
+        "summary": "Update Goal Plan",
+        "operationId": "update_goal_plan_api_goals__goal_id__plan_put",
+        "parameters": [
+          {
+            "name": "goal_id",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "title": "Goal Id"
+            }
+          }
+        ],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/GoalPlanUpdateRequest"
+              }
+            }
+          }
+        },
+        "responses": {
+          "200": {
+            "description": "Successful Response",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/GoalResponse"
+                }
+              }
+            }
+          },
+          "422": {
+            "description": "Validation Error",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/api/runs": {
+      "post": {
+        "tags": [
+          "runs"
+        ],
+        "summary": "Create Run",
+        "operationId": "create_run_api_runs_post",
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/RunCreateRequest"
+              }
+            }
+          }
+        },
+        "responses": {
+          "201": {
+            "description": "Successful Response",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ExecutionRunResponse"
+                }
+              }
+            }
+          },
+          "422": {
+            "description": "Validation Error",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            }
+          }
+        }
+      },
+      "get": {
+        "tags": [
+          "runs"
+        ],
+        "summary": "List Runs",
+        "operationId": "list_runs_api_runs_get",
+        "parameters": [
+          {
+            "name": "status",
+            "in": "query",
+            "required": false,
+            "schema": {
+              "anyOf": [
+                {
+                  "type": "string"
+                },
+                {
+                  "type": "null"
+                }
+              ],
+              "title": "Status"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Successful Response",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "array",
+                  "items": {
+                    "$ref": "#/components/schemas/ExecutionRunResponse"
+                  },
+                  "title": "Response List Runs Api Runs Get"
+                }
+              }
+            }
+          },
+          "422": {
+            "description": "Validation Error",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/api/runs/{run_id}": {
+      "get": {
+        "tags": [
+          "runs"
+        ],
+        "summary": "Get Run",
+        "operationId": "get_run_api_runs__run_id__get",
+        "parameters": [
+          {
+            "name": "run_id",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "title": "Run Id"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Successful Response",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ExecutionRunResponse"
+                }
+              }
+            }
+          },
+          "422": {
+            "description": "Validation Error",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/api/runs/{run_id}/cancel": {
+      "post": {
+        "tags": [
+          "runs"
+        ],
+        "summary": "Cancel Run",
+        "operationId": "cancel_run_api_runs__run_id__cancel_post",
+        "parameters": [
+          {
+            "name": "run_id",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "title": "Run Id"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Successful Response",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ExecutionRunResponse"
+                }
+              }
+            }
+          },
+          "422": {
+            "description": "Validation Error",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/api/runs/{run_id}/retry": {
+      "post": {
+        "tags": [
+          "runs"
+        ],
+        "summary": "Retry Run",
+        "operationId": "retry_run_api_runs__run_id__retry_post",
+        "parameters": [
+          {
+            "name": "run_id",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "title": "Run Id"
+            }
+          }
+        ],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/RetryRunRequest"
+              }
+            }
+          }
+        },
+        "responses": {
+          "200": {
+            "description": "Successful Response",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ExecutionRunResponse"
+                }
+              }
+            }
+          },
+          "422": {
+            "description": "Validation Error",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/api/models": {
+      "get": {
+        "tags": [
+          "models"
+        ],
+        "summary": "List Models",
+        "operationId": "list_models_api_models_get",
+        "responses": {
+          "200": {
+            "description": "Successful Response",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "items": {
+                    "$ref": "#/components/schemas/ModelResponse"
+                  },
+                  "type": "array",
+                  "title": "Response List Models Api Models Get"
+                }
+              }
+            }
+          }
+        }
+      },
+      "post": {
+        "tags": [
+          "models"
+        ],
+        "summary": "Create Model",
+        "operationId": "create_model_api_models_post",
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/ModelCreateRequest"
+              }
+            }
+          },
+          "required": true
+        },
+        "responses": {
+          "201": {
+            "description": "Successful Response",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ModelResponse"
+                }
+              }
+            }
+          },
+          "422": {
+            "description": "Validation Error",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/api/models/{model_id}": {
+      "patch": {
+        "tags": [
+          "models"
+        ],
+        "summary": "Update Model",
+        "operationId": "update_model_api_models__model_id__patch",
+        "parameters": [
+          {
+            "name": "model_id",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "title": "Model Id"
+            }
+          }
+        ],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/ModelUpdateRequest"
+              }
+            }
+          }
+        },
+        "responses": {
+          "200": {
+            "description": "Successful Response",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ModelResponse"
+                }
+              }
+            }
+          },
+          "422": {
+            "description": "Validation Error",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            }
+          }
+        }
+      },
+      "delete": {
+        "tags": [
+          "models"
+        ],
+        "summary": "Delete Model",
+        "operationId": "delete_model_api_models__model_id__delete",
+        "parameters": [
+          {
+            "name": "model_id",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "title": "Model Id"
+            }
+          }
+        ],
+        "responses": {
+          "204": {
+            "description": "Successful Response"
+          },
+          "422": {
+            "description": "Validation Error",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/api/models/test": {
+      "post": {
+        "tags": [
+          "models"
+        ],
+        "summary": "Test Model",
+        "operationId": "test_model_api_models_test_post",
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/ModelTestRequest"
+              }
+            }
+          },
+          "required": true
+        },
+        "responses": {
+          "200": {
+            "description": "Successful Response",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ModelTestResponse"
+                }
+              }
+            }
+          },
+          "422": {
+            "description": "Validation Error",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/api/models/{model_id}/test": {
+      "post": {
+        "tags": [
+          "models"
+        ],
+        "summary": "Test Saved Model",
+        "operationId": "test_saved_model_api_models__model_id__test_post",
+        "parameters": [
+          {
+            "name": "model_id",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "title": "Model Id"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Successful Response",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ModelTestResponse"
+                }
+              }
+            }
+          },
+          "422": {
+            "description": "Validation Error",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/api/schedules": {
+      "get": {
+        "tags": [
+          "schedules"
+        ],
+        "summary": "List Schedules",
+        "operationId": "list_schedules_api_schedules_get",
+        "responses": {
+          "200": {
+            "description": "Successful Response",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "items": {
+                    "$ref": "#/components/schemas/ScheduleResponse"
+                  },
+                  "type": "array",
+                  "title": "Response List Schedules Api Schedules Get"
+                }
+              }
+            }
+          }
+        }
+      },
+      "post": {
+        "tags": [
+          "schedules"
+        ],
+        "summary": "Create Schedule",
+        "operationId": "create_schedule_api_schedules_post",
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/ScheduleCreateRequest"
+              }
+            }
+          },
+          "required": true
+        },
+        "responses": {
+          "201": {
+            "description": "Successful Response",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ScheduleResponse"
+                }
+              }
+            }
+          },
+          "422": {
+            "description": "Validation Error",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/api/schedules/{schedule_id}": {
+      "patch": {
+        "tags": [
+          "schedules"
+        ],
+        "summary": "Update Schedule",
+        "operationId": "update_schedule_api_schedules__schedule_id__patch",
+        "parameters": [
+          {
+            "name": "schedule_id",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "title": "Schedule Id"
+            }
+          }
+        ],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/ScheduleUpdateRequest"
+              }
+            }
+          }
+        },
+        "responses": {
+          "200": {
+            "description": "Successful Response",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ScheduleResponse"
+                }
+              }
+            }
+          },
+          "422": {
+            "description": "Validation Error",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            }
+          }
+        }
+      },
+      "delete": {
+        "tags": [
+          "schedules"
+        ],
+        "summary": "Delete Schedule",
+        "operationId": "delete_schedule_api_schedules__schedule_id__delete",
+        "parameters": [
+          {
+            "name": "schedule_id",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "title": "Schedule Id"
+            }
+          }
+        ],
+        "responses": {
+          "204": {
+            "description": "Successful Response"
+          },
+          "422": {
+            "description": "Validation Error",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            }
+          }
+        }
+      }
+    }
+  },
+  "components": {
+    "schemas": {
+      "ExecutionRunResponse": {
+        "properties": {
+          "id": {
+            "type": "string",
+            "title": "Id"
+          },
+          "goal_id": {
+            "type": "string",
+            "title": "Goal Id"
+          },
+          "status": {
+            "type": "string",
+            "title": "Status"
+          },
+          "model_used": {
+            "type": "string",
+            "title": "Model Used"
+          },
+          "current_step_index": {
+            "type": "integer",
+            "title": "Current Step Index"
+          },
+          "started_at": {
+            "anyOf": [
+              {
+                "type": "string",
+                "format": "date-time"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Started At"
+          },
+          "ended_at": {
+            "anyOf": [
+              {
+                "type": "string",
+                "format": "date-time"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Ended At"
+          },
+          "created_at": {
+            "type": "string",
+            "format": "date-time",
+            "title": "Created At"
+          },
+          "steps": {
+            "items": {
+              "$ref": "#/components/schemas/ExecutionStepResponse"
+            },
+            "type": "array",
+            "title": "Steps"
+          }
+        },
+        "type": "object",
+        "required": [
+          "id",
+          "goal_id",
+          "status",
+          "model_used",
+          "current_step_index",
+          "started_at",
+          "ended_at",
+          "created_at",
+          "steps"
+        ],
+        "title": "ExecutionRunResponse"
+      },
+      "ExecutionStepResponse": {
+        "properties": {
+          "id": {
+            "type": "string",
+            "title": "Id"
+          },
+          "run_id": {
+            "type": "string",
+            "title": "Run Id"
+          },
+          "step_index": {
+            "type": "integer",
+            "title": "Step Index"
+          },
+          "description": {
+            "type": "string",
+            "title": "Description"
+          },
+          "tool_used": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Tool Used"
+          },
+          "status": {
+            "type": "string",
+            "title": "Status"
+          },
+          "logs": {
+            "type": "string",
+            "title": "Logs"
+          },
+          "created_at": {
+            "type": "string",
+            "format": "date-time",
+            "title": "Created At"
+          },
+          "updated_at": {
+            "type": "string",
+            "format": "date-time",
+            "title": "Updated At"
+          }
+        },
+        "type": "object",
+        "required": [
+          "id",
+          "run_id",
+          "step_index",
+          "description",
+          "tool_used",
+          "status",
+          "logs",
+          "created_at",
+          "updated_at"
+        ],
+        "title": "ExecutionStepResponse"
+      },
+      "GoalCreateRequest": {
+        "properties": {
+          "prompt": {
+            "type": "string",
+            "maxLength": 2000,
+            "minLength": 8,
+            "title": "Prompt"
+          }
+        },
+        "type": "object",
+        "required": [
+          "prompt"
+        ],
+        "title": "GoalCreateRequest"
+      },
+      "GoalPlanUpdateRequest": {
+        "properties": {
+          "plan": {
+            "items": {
+              "$ref": "#/components/schemas/PlannerStep"
+            },
+            "type": "array",
+            "title": "Plan"
+          },
+          "required_tools": {
+            "items": {
+              "type": "string"
+            },
+            "type": "array",
+            "title": "Required Tools"
+          },
+          "recommended_model": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Recommended Model"
+          },
+          "risk_level": {
+            "anyOf": [
+              {
+                "type": "string",
+                "enum": [
+                  "low",
+                  "medium",
+                  "high"
+                ]
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Risk Level"
+          }
+        },
+        "type": "object",
+        "required": [
+          "plan"
+        ],
+        "title": "GoalPlanUpdateRequest"
+      },
+      "GoalResponse": {
+        "properties": {
+          "id": {
+            "type": "string",
+            "title": "Id"
+          },
+          "prompt": {
+            "type": "string",
+            "title": "Prompt"
+          },
+          "status": {
+            "type": "string",
+            "title": "Status"
+          },
+          "planner": {
+            "$ref": "#/components/schemas/PlannerResult"
+          },
+          "created_at": {
+            "type": "string",
+            "format": "date-time",
+            "title": "Created At"
+          },
+          "updated_at": {
+            "type": "string",
+            "format": "date-time",
+            "title": "Updated At"
+          }
+        },
+        "type": "object",
+        "required": [
+          "id",
+          "prompt",
+          "status",
+          "planner",
+          "created_at",
+          "updated_at"
+        ],
+        "title": "GoalResponse"
+      },
+      "HTTPValidationError": {
+        "properties": {
+          "detail": {
+            "items": {
+              "$ref": "#/components/schemas/ValidationError"
+            },
+            "type": "array",
+            "title": "Detail"
+          }
+        },
+        "type": "object",
+        "title": "HTTPValidationError"
+      },
+      "HealthResponse": {
+        "properties": {
+          "status": {
+            "type": "string",
+            "title": "Status"
+          },
+          "environment": {
+            "type": "string",
+            "title": "Environment"
+          },
+          "timestamp": {
+            "type": "string",
+            "format": "date-time",
+            "title": "Timestamp"
+          }
+        },
+        "type": "object",
+        "required": [
+          "status",
+          "environment",
+          "timestamp"
+        ],
+        "title": "HealthResponse"
+      },
+      "ModelCreateRequest": {
+        "properties": {
+          "provider": {
+            "type": "string",
+            "enum": [
+              "gemini",
+              "openai",
+              "claude",
+              "groq"
+            ],
+            "title": "Provider"
+          },
+          "model_name": {
+            "type": "string",
+            "maxLength": 120,
+            "minLength": 2,
+            "title": "Model Name"
+          },
+          "api_key": {
+            "type": "string",
+            "maxLength": 512,
+            "minLength": 8,
+            "title": "Api Key"
+          },
+          "is_default": {
+            "type": "boolean",
+            "title": "Is Default",
+            "default": false
+          }
+        },
+        "type": "object",
+        "required": [
+          "provider",
+          "model_name",
+          "api_key"
+        ],
+        "title": "ModelCreateRequest"
+      },
+      "ModelResponse": {
+        "properties": {
+          "id": {
+            "type": "string",
+            "title": "Id"
+          },
+          "provider": {
+            "type": "string",
+            "title": "Provider"
+          },
+          "model_name": {
+            "type": "string",
+            "title": "Model Name"
+          },
+          "is_default": {
+            "type": "boolean",
+            "title": "Is Default"
+          },
+          "status": {
+            "type": "string",
+            "title": "Status"
+          },
+          "created_at": {
+            "type": "string",
+            "format": "date-time",
+            "title": "Created At"
+          },
+          "updated_at": {
+            "type": "string",
+            "format": "date-time",
+            "title": "Updated At"
+          }
+        },
+        "type": "object",
+        "required": [
+          "id",
+          "provider",
+          "model_name",
+          "is_default",
+          "status",
+          "created_at",
+          "updated_at"
+        ],
+        "title": "ModelResponse"
+      },
+      "ModelTestRequest": {
+        "properties": {
+          "provider": {
+            "type": "string",
+            "enum": [
+              "gemini",
+              "openai",
+              "claude",
+              "groq"
+            ],
+            "title": "Provider"
+          },
+          "model_name": {
+            "type": "string",
+            "maxLength": 120,
+            "minLength": 2,
+            "title": "Model Name"
+          },
+          "api_key": {
+            "type": "string",
+            "maxLength": 512,
+            "minLength": 8,
+            "title": "Api Key"
+          }
+        },
+        "type": "object",
+        "required": [
+          "provider",
+          "model_name",
+          "api_key"
+        ],
+        "title": "ModelTestRequest"
+      },
+      "ModelTestResponse": {
+        "properties": {
+          "provider": {
+            "type": "string",
+            "title": "Provider"
+          },
+          "model_name": {
+            "type": "string",
+            "title": "Model Name"
+          },
+          "status": {
+            "type": "string",
+            "enum": [
+              "ok",
+              "failed"
+            ],
+            "title": "Status"
+          },
+          "detail": {
+            "type": "string",
+            "title": "Detail"
+          }
+        },
+        "type": "object",
+        "required": [
+          "provider",
+          "model_name",
+          "status",
+          "detail"
+        ],
+        "title": "ModelTestResponse"
+      },
+      "ModelUpdateRequest": {
+        "properties": {
+          "model_name": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Model Name"
+          },
+          "api_key": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Api Key"
+          },
+          "is_default": {
+            "anyOf": [
+              {
+                "type": "boolean"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Is Default"
+          },
+          "status": {
+            "anyOf": [
+              {
+                "type": "string",
+                "enum": [
+                  "active",
+                  "inactive",
+                  "invalid"
+                ]
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Status"
+          }
+        },
+        "type": "object",
+        "title": "ModelUpdateRequest"
+      },
+      "PlannerResult": {
+        "properties": {
+          "plan": {
+            "items": {
+              "$ref": "#/components/schemas/PlannerStep"
+            },
+            "type": "array",
+            "title": "Plan"
+          },
+          "required_tools": {
+            "items": {
+              "type": "string"
+            },
+            "type": "array",
+            "title": "Required Tools"
+          },
+          "recommended_model": {
+            "type": "string",
+            "title": "Recommended Model"
+          },
+          "risk_level": {
+            "type": "string",
+            "enum": [
+              "low",
+              "medium",
+              "high"
+            ],
+            "title": "Risk Level"
+          }
+        },
+        "type": "object",
+        "required": [
+          "plan",
+          "required_tools",
+          "recommended_model",
+          "risk_level"
+        ],
+        "title": "PlannerResult"
+      },
+      "PlannerStep": {
+        "properties": {
+          "step_index": {
+            "type": "integer",
+            "minimum": 0.0,
+            "title": "Step Index"
+          },
+          "description": {
+            "type": "string",
+            "minLength": 3,
+            "title": "Description"
+          },
+          "tool_hint": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Tool Hint"
+          },
+          "expected_output": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Expected Output"
+          }
+        },
+        "type": "object",
+        "required": [
+          "step_index",
+          "description"
+        ],
+        "title": "PlannerStep"
+      },
+      "RetryRunRequest": {
+        "properties": {
+          "from_step_index": {
+            "anyOf": [
+              {
+                "type": "integer",
+                "minimum": 0.0
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "From Step Index"
+          }
+        },
+        "type": "object",
+        "title": "RetryRunRequest"
+      },
+      "RunCreateRequest": {
+        "properties": {
+          "goal_id": {
+            "type": "string",
+            "title": "Goal Id"
+          },
+          "model_override": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Model Override"
+          }
+        },
+        "type": "object",
+        "required": [
+          "goal_id"
+        ],
+        "title": "RunCreateRequest"
+      },
+      "ScheduleCreateRequest": {
+        "properties": {
+          "goal_id": {
+            "type": "string",
+            "title": "Goal Id"
+          },
+          "cron_expression": {
+            "type": "string",
+            "maxLength": 120,
+            "minLength": 5,
+            "title": "Cron Expression"
+          },
+          "timezone": {
+            "type": "string",
+            "maxLength": 64,
+            "minLength": 2,
+            "title": "Timezone",
+            "default": "UTC"
+          }
+        },
+        "type": "object",
+        "required": [
+          "goal_id",
+          "cron_expression"
+        ],
+        "title": "ScheduleCreateRequest"
+      },
+      "ScheduleResponse": {
+        "properties": {
+          "id": {
+            "type": "string",
+            "title": "Id"
+          },
+          "goal_id": {
+            "type": "string",
+            "title": "Goal Id"
+          },
+          "cron_expression": {
+            "type": "string",
+            "title": "Cron Expression"
+          },
+          "timezone": {
+            "type": "string",
+            "title": "Timezone"
+          },
+          "status": {
+            "type": "string",
+            "title": "Status"
+          },
+          "last_run_at": {
+            "anyOf": [
+              {
+                "type": "string",
+                "format": "date-time"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Last Run At"
+          },
+          "next_run_at": {
+            "anyOf": [
+              {
+                "type": "string",
+                "format": "date-time"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Next Run At"
+          },
+          "created_at": {
+            "type": "string",
+            "format": "date-time",
+            "title": "Created At"
+          },
+          "updated_at": {
+            "type": "string",
+            "format": "date-time",
+            "title": "Updated At"
+          }
+        },
+        "type": "object",
+        "required": [
+          "id",
+          "goal_id",
+          "cron_expression",
+          "timezone",
+          "status",
+          "last_run_at",
+          "next_run_at",
+          "created_at",
+          "updated_at"
+        ],
+        "title": "ScheduleResponse"
+      },
+      "ScheduleUpdateRequest": {
+        "properties": {
+          "cron_expression": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Cron Expression"
+          },
+          "timezone": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Timezone"
+          },
+          "status": {
+            "anyOf": [
+              {
+                "type": "string",
+                "enum": [
+                  "enabled",
+                  "disabled"
+                ]
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Status"
+          }
+        },
+        "type": "object",
+        "title": "ScheduleUpdateRequest"
+      },
+      "ValidationError": {
+        "properties": {
+          "loc": {
+            "items": {
+              "anyOf": [
+                {
+                  "type": "string"
+                },
+                {
+                  "type": "integer"
+                }
+              ]
+            },
+            "type": "array",
+            "title": "Location"
+          },
+          "msg": {
+            "type": "string",
+            "title": "Message"
+          },
+          "type": {
+            "type": "string",
+            "title": "Error Type"
+          }
+        },
+        "type": "object",
+        "required": [
+          "loc",
+          "msg",
+          "type"
+        ],
+        "title": "ValidationError"
+      }
+    }
+  }
+}

@@ -6,7 +6,7 @@ import { usePathname } from "next/navigation";
 
 const navItems = [
   { href: "/action-chat", label: "Action Chat", short: "AC" },
-  { href: "/mcp-marketplace", label: "MCP Marketplace", short: "MCP" },
+  { href: "/planners", label: "Planners", short: "PLN" },
   { href: "/models", label: "Model Management", short: "ML" },
   { href: "/runs", label: "Runs Dashboard", short: "RUN" },
   { href: "/scheduler", label: "Scheduler", short: "SCH" },

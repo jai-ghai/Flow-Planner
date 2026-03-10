@@ -1,13 +1,10 @@
 import type {
   ExecutionRun,
-  FileAsset,
   Goal,
+  ModelProvider,
   PlannerStep,
-  MCPAppCatalogItem,
-  MCPConnection,
   ModelConfig,
   ModelTestResult,
-  PlannerResult,
   Schedule
 } from "@/lib/types";
 
@@ -31,10 +28,17 @@ async function request<T>(path: string, method = "GET", body?: JsonBody): Promis
     throw new Error(`API ${method} ${path} failed: ${message}`);
   }
 
+  if (response.status === 204) {
+    return undefined as T;
+  }
+
   return (await response.json()) as T;
 }
 
 export const apiClient = {
+  listGoals() {
+    return request<Goal[]>("/goals");
+  },
   createGoal(prompt: string) {
     return request<Goal>("/goals", "POST", { prompt });
   },
@@ -42,7 +46,7 @@ export const apiClient = {
     return request<Goal>(`/goals/${goalId}`);
   },
   regeneratePlan(goalId: string) {
-    return request<PlannerResult>(`/goals/${goalId}/plan`, "POST");
+    return request<Goal>(`/goals/${goalId}/plan`, "POST");
   },
   updateGoalPlan(
     goalId: string,
@@ -73,73 +77,41 @@ export const apiClient = {
   retryRun(runId: string) {
     return request<ExecutionRun>(`/runs/${runId}/retry`, "POST");
   },
-  listMcpConnections() {
-    return request<MCPConnection[]>("/mcp/connections");
-  },
-  listMcpCatalog() {
-    return request<MCPAppCatalogItem[]>("/mcp/connections/catalog");
-  },
-  createMcpConnection(payload: {
-    name: string;
-    base_url: string;
-    auth_type: "oauth2" | "api_key" | "none";
-    auth_data: Record<string, unknown>;
-    scopes: string[];
-  }) {
-    return request<MCPConnection>("/mcp/connections", "POST", payload);
-  },
-  checkMcpHealth(connectionId: string) {
-    return request<{ connection_id: string; status: string; latency_ms?: number; detail?: string }>(
-      `/mcp/connections/${connectionId}/health`
-    );
-  },
   listModels() {
     return request<ModelConfig[]>("/models");
   },
   createModel(payload: {
-    provider: "gemini" | "openai" | "claude" | "groq";
+    provider: ModelProvider;
     model_name: string;
     api_key: string;
     is_default: boolean;
   }) {
     return request<ModelConfig>("/models", "POST", payload);
   },
-  testModel(payload: { provider: "gemini" | "openai" | "claude" | "groq"; model_name: string; api_key: string }) {
+  testModel(payload: { provider: ModelProvider; model_name: string; api_key: string }) {
     return request<ModelTestResult>("/models/test", "POST", payload);
   },
   listSchedules() {
     return request<Schedule[]>("/schedules");
   },
-  getGoogleDriveConnectUrl() {
-    return request<{ provider: string; authorization_url: string; state: string }>(
-      "/integrations/google-drive/connect-url"
-    );
+  createSchedule(payload: {
+    goal_id: string;
+    cron_expression: string;
+    timezone: string;
+  }) {
+    return request<Schedule>("/schedules", "POST", payload);
   },
-  getGoogleDriveStatus() {
-    return request<{ provider: string; connected: boolean; expires_at?: string | null }>(
-      "/integrations/google-drive/status"
-    );
-  },
-  async uploadFile(file: File): Promise<FileAsset> {
-    const formData = new FormData();
-    formData.append("file", file);
-    const response = await fetch(`${API_BASE_URL}/files/upload`, {
-      method: "POST",
-      body: formData
-    });
-    if (!response.ok) {
-      throw new Error(await response.text());
+  updateSchedule(
+    scheduleId: string,
+    payload: {
+      cron_expression?: string;
+      timezone?: string;
+      status?: "enabled" | "disabled";
     }
-    return (await response.json()) as FileAsset;
+  ) {
+    return request<Schedule>(`/schedules/${scheduleId}`, "PATCH", payload);
   },
-  uploadFileToGoogleDrive(fileId: string, folderId?: string) {
-    return request<{ file_id: string; provider: "google_drive"; external_id: string; status: string }>(
-      `/files/${fileId}/google-drive`,
-      "POST",
-      { folder_id: folderId ?? null }
-    );
-  },
-  listFiles() {
-    return request<FileAsset[]>("/files");
+  deleteSchedule(scheduleId: string) {
+    return request<void>(`/schedules/${scheduleId}`, "DELETE");
   }
 };

@@ -4,7 +4,7 @@ import re
 import httpx
 
 from app.core.config import get_settings
-from app.schemas.goals import PlannerResult
+from app.schemas.goals import PlannerResult, PlannerStep
 
 
 class PlannerServiceError(Exception):
@@ -27,7 +27,7 @@ class PlannerService:
             '{"plan":[{"step_index":0,"description":"string","tool_hint":"string|null","expected_output":"string|null"}],'
             '"required_tools":["string"],"recommended_model":"string","risk_level":"low|medium|high"}. '
             "Rules: 4-8 concrete steps, each step actionable and execution-ready. "
-            "Use stable snake_case names for tools (example: web_search, figma, google_drive, browser_automation). "
+            "Use stable snake_case names for tool_hint as task tags (example: research, writing, coding, design). "
             "recommended_model should be a realistic model id, default to gemini-2.5-pro unless strong reason. "
             "risk_level must be based on operational impact."
         )
@@ -94,26 +94,74 @@ class PlannerService:
         response = client.post(
             PlannerService._generate_endpoint(model_name, api_key),
             json=payload,
-            timeout=timeout_seconds,
+            timeout=httpx.Timeout(timeout_seconds, connect=min(5.0, timeout_seconds)),
         )
         response.raise_for_status()
         return response.json()
+
+    @staticmethod
+    def generate_fallback(prompt: str) -> PlannerResult:
+        lowered = prompt.lower()
+        required_tools: list[str] = []
+        if any(keyword in lowered for keyword in ["design", "ui", "wireframe", "visual"]):
+            required_tools.append("design")
+        if any(keyword in lowered for keyword in ["research", "search", "analyze", "trend"]):
+            required_tools.append("research")
+        if any(keyword in lowered for keyword in ["note", "handoff", "document", "write"]):
+            required_tools.append("writing")
+        if any(keyword in lowered for keyword in ["build", "develop", "code", "implement"]):
+            required_tools.append("coding")
+        if not required_tools:
+            required_tools = ["analysis", "execution"]
+
+        return PlannerResult(
+            plan=[
+                PlannerStep(
+                    step_index=0,
+                    description="Collect context, constraints, and references for the task.",
+                    tool_hint="research",
+                    expected_output="Context summary",
+                ),
+                PlannerStep(
+                    step_index=1,
+                    description="Create a concrete implementation plan with dependencies.",
+                    tool_hint="analysis",
+                    expected_output="Execution checklist",
+                ),
+                PlannerStep(
+                    step_index=2,
+                    description="Execute the core task using the selected approach.",
+                    tool_hint=required_tools[0],
+                    expected_output="Primary output",
+                ),
+                PlannerStep(
+                    step_index=3,
+                    description="Prepare handoff notes and validation steps.",
+                    tool_hint="writing",
+                    expected_output="Handoff document",
+                ),
+            ],
+            required_tools=sorted(set(required_tools)),
+            recommended_model="gemini-2.5-pro",
+            risk_level="medium",
+        )
 
     @staticmethod
     def generate(prompt: str) -> PlannerResult:
         settings = get_settings()
         if not settings.gemini_api_key:
             raise PlannerServiceError("GEMINI_API_KEY is not configured")
+        timeout_seconds = min(max(settings.request_timeout_seconds, 5.0), 12.0)
 
         selected_model = settings.gemini_planner_model
         data: dict
-        with httpx.Client(timeout=settings.request_timeout_seconds) as client:
+        with httpx.Client(timeout=timeout_seconds) as client:
             try:
                 data = PlannerService._request_plan(
                     client=client,
                     model_name=selected_model,
                     api_key=settings.gemini_api_key,
-                    timeout_seconds=settings.request_timeout_seconds,
+                    timeout_seconds=timeout_seconds,
                     prompt=prompt,
                 )
             except httpx.HTTPStatusError as error:
@@ -132,6 +180,7 @@ class PlannerService:
                 ] + [
                     model for model in available_models if model.startswith("gemini-") and model not in PlannerService._FALLBACK_MODELS
                 ]
+                fallback_order = fallback_order[:4]
                 if not fallback_order:
                     raise PlannerServiceError(
                         f"Planner model '{selected_model}' not found and no compatible Gemini generateContent models are available."
@@ -145,7 +194,7 @@ class PlannerService:
                             client=client,
                             model_name=candidate,
                             api_key=settings.gemini_api_key,
-                            timeout_seconds=settings.request_timeout_seconds,
+                            timeout_seconds=timeout_seconds,
                             prompt=prompt,
                         )
                         picked_model = candidate
@@ -178,7 +227,7 @@ class PlannerService:
             step.step_index = index
         result.plan = ordered_steps
         if not result.required_tools:
-            result.required_tools = ["web_search"]
+            result.required_tools = ["analysis"]
         if not result.recommended_model:
             result.recommended_model = selected_model
         return result

@@ -2,7 +2,7 @@ from fastapi import FastAPI
 from fastapi.middleware.cors import CORSMiddleware
 from sqlalchemy.exc import OperationalError
 
-from app.api.routes import files, goals, health, integrations, mcp, models, runs, schedules
+from app.api.routes import goals, health, models, runs, schedules
 from app.core.config import get_settings
 from app.db.base import Base
 from app.db.session import engine
@@ -44,8 +44,5 @@ def on_startup() -> None:
 app.include_router(health.router, prefix="/api")
 app.include_router(goals.router, prefix="/api")
 app.include_router(runs.router, prefix="/api")
-app.include_router(mcp.router, prefix="/api")
 app.include_router(models.router, prefix="/api")
 app.include_router(schedules.router, prefix="/api")
-app.include_router(files.router, prefix="/api")
-app.include_router(integrations.router, prefix="/api")

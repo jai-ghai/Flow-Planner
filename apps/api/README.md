@@ -10,6 +10,8 @@ copy .env.example .env
 ```
 
 Set `GEMINI_API_KEY` in `.env` before generating plans.
+Set `EXECUTION_MODE=queue` to run queued execution without Celery for local dev.
+If external model calls fail or timeout, keep `PLANNER_FALLBACK_ON_ERROR=true` to auto-generate a local fallback plan.
 
 ## Start API
 

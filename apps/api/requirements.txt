@@ -9,4 +9,3 @@ croniter==5.0.1
 python-dateutil==2.9.0.post0
 psycopg[binary]==3.2.3
 httpx==0.28.1
-python-multipart==0.0.20

@@ -17,12 +17,6 @@ export type RunStatus =
 
 export type StepStatus = "queued" | "running" | "retrying" | "completed" | "failed";
 
-export type ConnectionStatus =
-  | "connected"
-  | "disconnected"
-  | "auth_failed"
-  | "rate_limited";
-
 export type ScheduleStatus = "enabled" | "disabled";
 
 export type PlannerStep = {
@@ -45,6 +39,7 @@ export type Goal = {
   status: GoalStatus;
   planner: PlannerResult;
   created_at: string;
+  updated_at: string;
 };
 
 export type ExecutionStep = {
@@ -52,6 +47,8 @@ export type ExecutionStep = {
   run_id: string;
   step_index: number;
   description: string;
+  created_at: string;
+  updated_at: string;
   tool_used?: string | null;
   status: StepStatus;
   logs: string;
@@ -62,33 +59,18 @@ export type ExecutionRun = {
   goal_id: string;
   status: RunStatus;
   model_used: string;
+  current_step_index: number;
+  started_at?: string | null;
+  ended_at?: string | null;
   created_at: string;
   steps: ExecutionStep[];
 };
 
-export type MCPConnection = {
-  id: string;
-  name: string;
-  base_url: string;
-  auth_type: "oauth2" | "api_key" | "none";
-  scopes: string[];
-  status: ConnectionStatus;
-  created_at: string;
-};
-
-export type MCPAppCatalogItem = {
-  slug: string;
-  name: string;
-  tool_slug: string;
-  category: string;
-  description: string;
-  default_auth_type: "oauth2" | "api_key" | "none";
-  connect_url_hint?: string | null;
-};
+export type ModelProvider = "gemini" | "openai" | "claude" | "groq";
 
 export type ModelConfig = {
   id: string;
-  provider: "gemini" | "openai" | "claude" | "groq";
+  provider: ModelProvider;
   model_name: string;
   is_default: boolean;
   status: "active" | "inactive" | "invalid";
@@ -96,7 +78,7 @@ export type ModelConfig = {
 };
 
 export type ModelTestResult = {
-  provider: "gemini" | "openai" | "claude" | "groq";
+  provider: ModelProvider;
   model_name: string;
   status: "ok" | "failed";
   detail: string;
@@ -108,18 +90,8 @@ export type Schedule = {
   cron_expression: string;
   timezone: string;
   status: ScheduleStatus;
+  last_run_at?: string | null;
   next_run_at?: string | null;
-};
-
-export type FileAsset = {
-  id: string;
-  filename: string;
-  content_type: string;
-  size_bytes: number;
-  storage_path: string;
-  provider: string;
-  external_id?: string | null;
-  status: string;
   created_at: string;
   updated_at: string;
 };

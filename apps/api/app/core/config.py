@@ -18,16 +18,13 @@ class Settings(BaseSettings):
     execution_mode: str = "queue"
     cors_origins: str = Field(default="http://localhost:3000")
     request_timeout_seconds: float = 30.0
+    planner_fallback_on_error: bool = True
 
     gemini_api_key: str = ""
-    gemini_planner_model: str = "gemini-2.0-flash"
-    gemini_execution_model: str = "gemini-2.0-flash"
+    gemini_planner_model: str = "gemini-2.5-pro"
+    gemini_execution_model: str = "gemini-2.5-pro"
 
     storage_dir: str = "./storage"
-
-    google_client_id: str = ""
-    google_client_secret: str = ""
-    google_redirect_uri: str = "http://localhost:8000/api/integrations/google-drive/callback"
 
     @property
     def cors_origins_list(self) -> list[str]:

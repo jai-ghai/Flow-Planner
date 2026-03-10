@@ -1,21 +1,18 @@
 from datetime import datetime, timezone
 
-from sqlalchemy import func, or_, select
+from sqlalchemy import or_, select
 from sqlalchemy.orm import Session, selectinload
 
 from app.models.models import (
-    ConnectionStatus,
     ExecutionRun,
     ExecutionStep,
     Goal,
     GoalStatus,
-    MCPConnection,
     ModelConfig,
     RunStatus,
     StepStatus,
 )
 from app.schemas.runs import ExecutionRunResponse
-from app.services.mcp_runtime import MCPRuntimeError, MCPRuntimeService
 from app.services.model_runtime import ModelRuntimeError, ModelRuntimeService
 
 
@@ -92,18 +89,6 @@ class ExecutionService:
         return row.api_key_encrypted
 
     @staticmethod
-    def _find_connection_for_tool(db: Session, tool_name: str) -> MCPConnection | None:
-        normalized = tool_name.lower()
-        return (
-            db.query(MCPConnection)
-            .filter(
-                func.lower(MCPConnection.name) == normalized,
-                MCPConnection.status == ConnectionStatus.CONNECTED,
-            )
-            .first()
-        )
-
-    @staticmethod
     def run_inline(db: Session, run_id: str) -> ExecutionRun:
         run = ExecutionService.get_run_or_404(db, run_id)
         if run.status in {RunStatus.CANCELLED, RunStatus.COMPLETED}:
@@ -122,36 +107,21 @@ class ExecutionService:
             db.commit()
 
             try:
-                tool_name = (step.tool_used or "").strip()
-                if tool_name:
-                    connection = ExecutionService._find_connection_for_tool(db, tool_name)
-                    if not connection:
-                        raise MCPRuntimeError(f"No connected MCP server for tool '{tool_name}'")
-                    output = MCPRuntimeService.invoke(
-                        connection=connection,
-                        tool=tool_name,
-                        arguments={
-                            "goal_id": run.goal_id,
-                            "run_id": run.id,
-                            "step_index": step.step_index,
-                            "instruction": step.description,
-                        },
-                    )
-                    step.logs = f"MCP '{tool_name}' output: {output}"
-                else:
-                    text = ModelRuntimeService.generate_text(
-                        prompt=(
-                            f"Goal: {goal.prompt if goal else ''}\n"
-                            f"Execute this step and return concise operational output:\n{step.description}"
-                        ),
-                        model_name=run.model_used,
-                        api_key=model_key,
-                    )
-                    step.logs = text
+                text = ModelRuntimeService.generate_text(
+                    prompt=(
+                        "You are an execution worker.\n"
+                        f"Goal: {goal.prompt if goal else ''}\n"
+                        f"Current step: {step.description}\n"
+                        "Return practical task output, checklist updates, and any blockers in concise form."
+                    ),
+                    model_name=run.model_used,
+                    api_key=model_key,
+                )
+                step.logs = text
 
                 step.status = StepStatus.COMPLETED
                 db.commit()
-            except (MCPRuntimeError, ModelRuntimeError, Exception) as error:
+            except (ModelRuntimeError, Exception) as error:
                 step.status = StepStatus.FAILED
                 step.logs = f"Execution failed: {error}"
                 run.status = RunStatus.FAILED
